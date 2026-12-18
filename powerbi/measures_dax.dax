@@ -1,0 +1,90 @@
+// ============================================================================
+// Power BI Production DAX Measure Library
+// Quantitative Equity & Portfolio Intelligence Terminal
+// ============================================================================
+
+// --- Core Portfolio Performance ---
+Avg Daily Return = AVERAGE(fact_backtest_returns[DailyReturn])
+
+Annualized Return % =
+VAR AvgDaily = [Avg Daily Return]
+RETURN (POWER(1 + AvgDaily, 252) - 1) * 100
+
+Annualized Volatility % =
+STDEV.P(fact_backtest_returns[DailyReturn]) * SQRT(252) * 100
+
+Sharpe Ratio =
+VAR RiskFree = 6.80
+RETURN DIVIDE([Annualized Return %] - RiskFree, [Annualized Volatility %], BLANK())
+
+Total Equity Index =
+MAX(fact_backtest_equity[EquityLevel])
+
+Cumulative Return % =
+VAR StartVal = CALCULATE(MIN(fact_backtest_equity[EquityLevel]), FIRSTDATE(dim_date[Date]))
+VAR EndVal = MAX(fact_backtest_equity[EquityLevel])
+RETURN DIVIDE(EndVal - StartVal, StartVal, 0) * 100
+
+// --- Drawdown & Downside Risk ---
+Running Peak =
+CALCULATE(
+    MAX(fact_backtest_equity[EquityLevel]),
+    FILTER(ALLSELECTED(dim_date[Date]), dim_date[Date] <= MAX(dim_date[Date]))
+)
+
+Current Drawdown % =
+DIVIDE(MAX(fact_backtest_equity[EquityLevel]) - [Running Peak], [Running Peak], 0) * 100
+
+Max Drawdown % =
+MINX(ALLSELECTED(dim_date[Date]), [Current Drawdown %])
+
+Calmar Ratio =
+DIVIDE([Annualized Return %], ABS([Max Drawdown %]), BLANK())
+
+Positive Days % =
+DIVIDE(
+    CALCULATE(COUNTROWS(fact_backtest_returns), fact_backtest_returns[DailyReturn] > 0),
+    COUNTROWS(fact_backtest_returns),
+    0
+) * 100
+
+// --- Cross-Sectional Screener & Allocation ---
+Total Market Cap (Lakh Cr) = SUM(dim_securities[mcap_lakh_cr])
+
+Weighted Avg PE =
+DIVIDE(
+    SUMX(fact_screener, fact_screener[mcap_lakh_cr] * fact_screener[pe_ratio]),
+    SUM(fact_screener[mcap_lakh_cr]),
+    BLANK()
+)
+
+Weighted Avg ROE % =
+DIVIDE(
+    SUMX(fact_screener, fact_screener[mcap_lakh_cr] * fact_screener[roe_pct]),
+    SUM(fact_screener[mcap_lakh_cr]),
+    BLANK()
+)
+
+Top QVM Alpha Leader =
+VAR MaxScore = MAX(fact_screener[qvm_alpha_score])
+RETURN CALCULATE(MAX(fact_screener[ticker]), fact_screener[qvm_alpha_score] = MaxScore)
+
+// --- Fixed Income & Derivatives ---
+Portfolio DV01 = SUM(fact_yield_curve[dv01_per_1k])
+
+ATM 30D Implied Vol % =
+CALCULATE(
+    AVERAGE(fact_options_chain[implied_vol_pct]),
+    fact_options_chain[moneyness] >= 0.98,
+    fact_options_chain[moneyness] <= 1.02
+)
+
+// --- Regime-Conditional Analytics ---
+Bull Regime Days =
+CALCULATE(COUNTROWS(fact_regimes), fact_regimes[detected_regime] = "Bull / Low-Vol")
+
+Crisis Regime Days =
+CALCULATE(COUNTROWS(fact_regimes), fact_regimes[detected_regime] = "Bear / High-Vol Crisis")
+
+Crisis Avg VIX =
+CALCULATE(AVERAGE(fact_regimes[india_vix]), fact_regimes[detected_regime] = "Bear / High-Vol Crisis")

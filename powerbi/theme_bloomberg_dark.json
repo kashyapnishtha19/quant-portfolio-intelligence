@@ -1,0 +1,29 @@
+{
+  "name": "Quant Terminal Bloomberg Dark",
+  "dataColors": [
+    "#38BDF8",
+    "#10B981",
+    "#F59E0B",
+    "#A78BFA",
+    "#EF4444",
+    "#2DD4BF",
+    "#FB923C",
+    "#94A3B8"
+  ],
+  "background": "#0B1220",
+  "foreground": "#E2E8F0",
+  "tableAccent": "#F59E0B",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#16223A" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#243454" } }, "radius": 8 }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#0B1220" } }, "transparency": 0 }]
+      }
+    }
+  }
+}
