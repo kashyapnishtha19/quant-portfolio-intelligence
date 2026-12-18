@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: stg_daily_prices
+    description: "Cleaned, deduplicated daily OHLCV market bars with returns & turnover."
+    columns:
+      - name: trade_date
+        tests: [not_null]
+      - name: ticker
+        tests: [not_null]
+      - name: close_price
+        tests: [not_null]
+
+  - name: mart_equity_factors
+    description: "Production equity factor mart computing 21d/63d momentum and realized volatility."
+    columns:
+      - name: ticker
+        tests: [not_null]
+      - name: ret_21d_pct
+        description: "Trailing 21-trading-day return (%)"
+      - name: vol_21d_ann_pct
+        description: "Annualized 21-trading-day realized volatility (%)"

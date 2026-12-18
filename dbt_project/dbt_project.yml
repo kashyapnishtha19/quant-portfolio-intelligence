@@ -1,0 +1,15 @@
+name: "quant_portfolio_warehouse"
+version: "1.0.0"
+config-version: 2
+
+profile: "quant_postgres"
+
+model-paths: ["models"]
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  quant_portfolio_warehouse:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

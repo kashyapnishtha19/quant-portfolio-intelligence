@@ -1,0 +1,32 @@
+services:
+  terminal-ui:
+    build: .
+    container_name: quant_streamlit_terminal
+    ports:
+      - "8501:8501"
+    command: streamlit run app/streamlit_app.py --server.port=8501 --server.address=0.0.0.0
+    restart: unless-stopped
+
+  quant-api:
+    build: .
+    container_name: quant_fastapi_service
+    ports:
+      - "8000:8000"
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000
+    restart: unless-stopped
+
+  postgres-warehouse:
+    image: postgres:16-alpine
+    container_name: quant_postgres
+    environment:
+      POSTGRES_DB: quant_db
+      POSTGRES_USER: quant_user
+      POSTGRES_PASSWORD: change_me_in_prod
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./sql/postgres_warehouse.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
